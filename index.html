@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>呼吸法反応速度測定</title>
+
+<style>
+
+body{
+    font-family:sans-serif;
+    text-align:center;
+    background:#f5f5f5;
+    padding:20px;
+}
+
+h1{
+    font-size:28px;
+}
+
+select,button{
+    font-size:24px;
+    padding:15px;
+    margin:10px;
+    border-radius:15px;
+}
+
+#colorDisplay{
+    width:220px;
+    height:220px;
+    margin:30px auto;
+    border-radius:20px;
+    background:gray;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:40px;
+    color:white;
+}
+
+.colorBtn{
+    width:120px;
+    height:90px;
+    font-size:30px;
+    color:white;
+    border:none;
+}
+
+#red{
+    background:red;
+}
+
+#blue{
+    background:blue;
+}
+
+#yellow{
+    background:#d4a000;
+}
+
+#start{
+    background:green;
+    color:white;
+}
+
+#next{
+    background:#555;
+    color:white;
+}
+
+#result{
+    font-size:30px;
+    margin-top:20px;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<h1>呼吸法反応速度測定</h1>
+
+
+<p>呼吸法を選択</p>
+
+<select id="breathing">
+<option>普通</option>
+<option>長呼気丹田呼吸法</option>
+<option>4-4-4呼吸法</option>
+<option>4-7-8呼吸法</option>
+</select>
+
+
+<br>
+
+<button id="start">開始</button>
+
+<button id="next">次の試行</button>
+
+
+
+<div id="colorDisplay">
+待機
+</div>
+
+
+
+<button class="colorBtn" id="red">赤</button>
+<button class="colorBtn" id="blue">青</button>
+<button class="colorBtn" id="yellow">黄</button>
+
+
+
+<div id="result"></div>
+
+
+
+<script>
+
+
+let targetColor = "";
+let startTime = 0;
+
+let waiting = false;
+let running = false;
+
+
+
+const colors=[
+    {
+        name:"赤",
+        id:"red"
+    },
+    {
+        name:"青",
+        id:"blue"
+    },
+    {
+        name:"黄",
+        id:"yellow"
+    }
+];
+
+
+
+// リセット
+
+function reset(){
+
+    targetColor="";
+
+    waiting=false;
+
+    document.getElementById("colorDisplay").style.background="gray";
+
+    document.getElementById("colorDisplay").innerHTML="待機";
+
+}
+
+
+
+
+// 開始ボタン
+
+document.getElementById("start").onclick=function(){
+
+
+    reset();
+
+    running=true;
+
+
+    document.getElementById("result").innerHTML="";
+
+
+    document.getElementById("colorDisplay").innerHTML="準備";
+
+
+    let waitTime=Math.random()*3000+2000;
+
+
+    setTimeout(function(){
+
+
+        if(!running)return;
+
+
+
+        let color=colors[
+            Math.floor(Math.random()*colors.length)
+        ];
+
+
+
+        targetColor=color.id;
+
+
+
+        document.getElementById("colorDisplay").style.background=color.id;
+
+
+        document.getElementById("colorDisplay").innerHTML=color.name;
+
+
+
+        waiting=true;
+
+
+        startTime=performance.now();
+
+
+
+    },waitTime);
+
+
+};
+
+
+
+
+// 色ボタン
+
+document.querySelectorAll(".colorBtn").forEach(function(button){
+
+
+    button.onclick=function(){
+
+
+        let clickedColor=this.id;
+
+
+
+        // 色が出る前
+
+        if(!waiting){
+
+
+            if(running){
+
+                document.getElementById("result").innerHTML=
+                "⚠ フライング！";
+
+            }
+
+            return;
+
+        }
+
+
+
+        let reaction=
+        Math.round(performance.now()-startTime);
+
+
+
+        if(clickedColor===targetColor){
+
+
+            document.getElementById("result").innerHTML=
+            "○ 正解 "+reaction+"ms";
+
+
+        }else{
+
+
+            document.getElementById("result").innerHTML=
+            "× 不正解 "+reaction+"ms";
+
+
+        }
+
+
+
+        waiting=false;
+
+
+    };
+
+
+});
+
+
+
+
+// 次の試行
+
+document.getElementById("next").onclick=function(){
+
+
+    running=false;
+
+    reset();
+
+    document.getElementById("result").innerHTML="";
+
+
+};
+
+
+
+</script>
+
+
+</body>
+</html>
